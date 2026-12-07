@@ -64,7 +64,7 @@ window.CHARACTERS = [
         power: 19,
         desc: "むにゅっ！たぱん！♡ぱん！♡ぱん！♡ぱん！♡",
         sound: "pose.mp3",
-        effectText: "POW!"
+        effectText: "むにゅっ！たぱん！♡ぱん！♡ぱん！♡ぱん！♡!"
       },
       {
         name: "杭打ちピストン！",
