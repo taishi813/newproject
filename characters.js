@@ -46,32 +46,32 @@ window.CHARACTERS = [
     stats: { attack: 15, defense: 11, speed: 11, luck: 13 },
     moves: [
       {
-        name: "スマイル",
+        name: "キス",
         power: 12,
-        desc: "明るい笑顔",
+        desc: "情熱キス",
         sound: "smile.mp3",
-        effectText: "SMILE!"
+        effectText: "ぶぢゅぼっ！ん！大志っ！ぶぢゅぼっ！♡"
       },
       {
-        name: "ウインク",
+        name: "手コキ",
         power: 15,
-        desc: "華やかなアピール",
+        desc: "高速手コキ",
         sound: "wink.mp3",
-        effectText: "WINK!"
+        effectText: "シコシコシコシコシコ♡"
       },
       {
-        name: "魅惑のポーズ",
+        name: "パイズリ",
         power: 19,
-        desc: "堂々としたポージング",
+        desc: "むにゅっ！たぱん！♡ぱん！♡ぱん！♡ぱん！♡",
         sound: "pose.mp3",
         effectText: "POW!"
       },
       {
-        name: "スペシャルステージ",
+        name: "杭打ちピストン！",
         power: 27,
         desc: "フィニッシュ技",
         sound: "special.mp3",
-        effectText: "GORGEOUS!",
+        effectText: "パン！パン！パン！パン！パン！GORGEOUS!",
         special: true
       }
     ]
