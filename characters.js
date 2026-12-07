@@ -1,4 +1,4 @@
- *
+/ *
  * CHARM BATTLE - CHARACTER CONFIGURATION
  *
  * キャラクター追加・編集用ファイル
