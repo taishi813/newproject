@@ -25,7 +25,7 @@
  *   "none"     無音
  */
 
-const CHARACTERS = [
+window.CHARACTERS = [
 
   {
     id: "taishi",
