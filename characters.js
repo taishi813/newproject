@@ -42,7 +42,7 @@ window.CHARACTERS = [
     id: "aizawa",
     name: "相澤仁美",
     image: "aizawa.png",
-    finishImage: "hitomi2.gif",
+    finishImage: "aizawa2.gif",
     finishVoice: "aizawa.mp3",
     stats: { attack: 15, defense: 11, speed: 11, luck: 13 },
     moves: [
