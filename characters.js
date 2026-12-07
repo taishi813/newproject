@@ -1,46 +1,38 @@
-/*
- * キャラクター設定
- * HTMLと同じフォルダに配置してください。
- * moves[].sound: 技を出したときのMP3ファイル名
- * finishVoice: このキャラクターが負けたときに再生するボイスMP3
- * 画像・MP3はすべてHTMLと同じフォルダに置いてください。
- */
 window.CHARACTERS = [
   {
     id: "taishi",
     name: "大志",
     image: "taishi.png",
     finishVoice: "taishi.mp3",
-    stats: {
-      attack: 13,
-      defense: 12,
-      speed: 12,
-      luck: 10
-    },
+    stats: { attack: 13, defense: 12, speed: 12, luck: 10 },
     moves: [
       {
-        name: "スマイル",
+        name: "キス",
         power: 12,
         desc: "爽やかな笑顔でアピール",
-        sound: "smile.mp3"
+        sound: "smile.mp3",
+        effectText: "ぶっぢゅ♡れろ♡ぶぢゅぼっ！"
       },
       {
-        name: "熱い視線",
+        name: "乳揉み",
         power: 15,
         desc: "まっすぐな視線を送る",
-        sound: "look.mp3"
+        sound: "look.mp3",
+        effectText: "むにゅ♡もみもみもみ♡!"
       },
       {
-        name: "情熱トーク",
+        name: "イラマチオ",
         power: 18,
         desc: "情熱的な言葉で攻める",
-        sound: "talk.mp3"
+        sound: "talk.mp3",
+        effectText: "ぢゅっぼ！ぢゅぼ！んぉ！！ぢゅぼっ！"
       },
       {
-        name: "運命の告白",
+        name: "種付プレス！",
         power: 27,
         desc: "フィニッシュ技",
         sound: "special.mp3",
+        effectText: "LOVE!♡",
         special: true
       }
     ]
@@ -51,36 +43,35 @@ window.CHARACTERS = [
     name: "相澤仁美",
     image: "aizawa.png",
     finishVoice: "aizawa.mp3",
-    stats: {
-      attack: 15,
-      defense: 11,
-      speed: 11,
-      luck: 13
-    },
+    stats: { attack: 15, defense: 11, speed: 11, luck: 13 },
     moves: [
       {
         name: "スマイル",
         power: 12,
         desc: "明るい笑顔",
-        sound: "smile.mp3"
+        sound: "smile.mp3",
+        effectText: "SMILE!"
       },
       {
         name: "ウインク",
         power: 15,
         desc: "華やかなアピール",
-        sound: "wink.mp3"
+        sound: "wink.mp3",
+        effectText: "WINK!"
       },
       {
         name: "魅惑のポーズ",
         power: 19,
         desc: "堂々としたポージング",
-        sound: "pose.mp3"
+        sound: "pose.mp3",
+        effectText: "POW!"
       },
       {
         name: "スペシャルステージ",
         power: 27,
         desc: "フィニッシュ技",
         sound: "special.mp3",
+        effectText: "GORGEOUS!",
         special: true
       }
     ]
@@ -91,36 +82,35 @@ window.CHARACTERS = [
     name: "根本はるみ",
     image: "nemoto.png",
     finishVoice: "nemoto.mp3",
-    stats: {
-      attack: 16,
-      defense: 13,
-      speed: 9,
-      luck: 11
-    },
+    stats: { attack: 16, defense: 13, speed: 9, luck: 11 },
     moves: [
       {
         name: "スマイル",
         power: 12,
         desc: "明るい笑顔",
-        sound: "smile.mp3"
+        sound: "smile.mp3",
+        effectText: "BAM!"
       },
       {
         name: "ウインク",
         power: 15,
         desc: "華やかなアピール",
-        sound: "wink.mp3"
+        sound: "wink.mp3",
+        effectText: "WINK!"
       },
       {
         name: "魅惑のポーズ",
         power: 19,
         desc: "堂々としたポージング",
-        sound: "pose.mp3"
+        sound: "pose.mp3",
+        effectText: "CRASH!"
       },
       {
         name: "スペシャルステージ",
         power: 27,
         desc: "フィニッシュ技",
         sound: "special.mp3",
+        effectText: "SUPER!",
         special: true
       }
     ]
@@ -131,36 +121,35 @@ window.CHARACTERS = [
     name: "MEGUMI",
     image: "megumi.png",
     finishVoice: "megumi.mp3",
-    stats: {
-      attack: 14,
-      defense: 14,
-      speed: 12,
-      luck: 12
-    },
+    stats: { attack: 14, defense: 14, speed: 12, luck: 12 },
     moves: [
       {
         name: "スマイル",
         power: 12,
         desc: "明るい笑顔",
-        sound: "smile.mp3"
+        sound: "smile.mp3",
+        effectText: "SMILE!"
       },
       {
         name: "ウインク",
         power: 15,
         desc: "華やかなアピール",
-        sound: "wink.mp3"
+        sound: "wink.mp3",
+        effectText: "POW!"
       },
       {
         name: "魅惑のポーズ",
         power: 19,
         desc: "堂々としたポージング",
-        sound: "pose.mp3"
+        sound: "pose.mp3",
+        effectText: "BAM!"
       },
       {
         name: "スペシャルステージ",
         power: 27,
         desc: "フィニッシュ技",
         sound: "special.mp3",
+        effectText: "MEGUMI!",
         special: true
       }
     ]
@@ -171,36 +160,35 @@ window.CHARACTERS = [
     name: "篠崎愛",
     image: "shinozaki.png",
     finishVoice: "shinozaki.mp3",
-    stats: {
-      attack: 13,
-      defense: 12,
-      speed: 13,
-      luck: 15
-    },
+    stats: { attack: 13, defense: 12, speed: 13, luck: 15 },
     moves: [
       {
         name: "スマイル",
         power: 12,
         desc: "明るい笑顔",
-        sound: "smile.mp3"
+        sound: "smile.mp3",
+        effectText: "LOVE!"
       },
       {
         name: "ウインク",
         power: 15,
         desc: "華やかなアピール",
-        sound: "wink.mp3"
+        sound: "wink.mp3",
+        effectText: "WINK!"
       },
       {
         name: "魅惑のポーズ",
         power: 19,
         desc: "堂々としたポージング",
-        sound: "pose.mp3"
+        sound: "pose.mp3",
+        effectText: "BANG!"
       },
       {
         name: "スペシャルステージ",
         power: 27,
         desc: "フィニッシュ技",
         sound: "special.mp3",
+        effectText: "HEART!",
         special: true
       }
     ]
@@ -211,36 +199,35 @@ window.CHARACTERS = [
     name: "わちみなみ",
     image: "wachi.png",
     finishVoice: "wachi.mp3",
-    stats: {
-      attack: 14,
-      defense: 11,
-      speed: 14,
-      luck: 12
-    },
+    stats: { attack: 14, defense: 11, speed: 14, luck: 12 },
     moves: [
       {
         name: "スマイル",
         power: 12,
         desc: "明るい笑顔",
-        sound: "smile.mp3"
+        sound: "smile.mp3",
+        effectText: "BAM!"
       },
       {
         name: "ウインク",
         power: 15,
         desc: "華やかなアピール",
-        sound: "wink.mp3"
+        sound: "wink.mp3",
+        effectText: "WINK!"
       },
       {
         name: "魅惑のポーズ",
         power: 19,
         desc: "堂々としたポージング",
-        sound: "pose.mp3"
+        sound: "pose.mp3",
+        effectText: "POW!"
       },
       {
         name: "スペシャルステージ",
         power: 27,
         desc: "フィニッシュ技",
         sound: "special.mp3",
+        effectText: "AMAZING!",
         special: true
       }
     ]
