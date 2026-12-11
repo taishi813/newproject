@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charm Battle</title>
+<style>
+:root{--ink:#20232a;--panel:#fff;--accent:#d94b78;--blue:#4778c7;--gold:#f0bd4e}
+*{box-sizing:border-box}
+body{margin:0;background:#10131bcc;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+button,select{font:inherit}
+.app{max-width:1240px;margin:0 auto;padding:8px 12px}
+header{display:flex;align-items:center;justify-content:space-between;color:#fff;margin:4px 0 12px}
+h1{font-size:clamp(23px,4vw,34px);letter-spacing:.08em;margin:0}
+.sub{font-size:12px;color:#b9bfce}
+.setup,.battle{background:#f4f5f8e8;border:1px solid #ffffff55;backdrop-filter:blur(10px);border-radius:14px;padding:10px;box-shadow:0 8px 26px #0003}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{background:white;border:1px solid #dfe2e9;border-radius:12px;padding:12px}
+label{display:block;font-size:12px;color:#697080;margin-bottom:6px}
+select{width:100%;padding:10px;border:1px solid #ccd1dc;border-radius:8px;background:#fff}
+button{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--accent);color:white}
+.secondary{background:#e5e8ef;color:#303644}
+.setup-actions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.stage{position:relative;min-height:360px;height:clamp(360px,58vh,650px);max-height:650px;border-radius:10px;overflow:hidden;background:#333 center/cover no-repeat;isolation:isolate}
+.stage:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1115,#1110 50%,#1115);z-index:-1}
+.hud{position:absolute;top:12px;width:43%;z-index:3;color:white;text-shadow:0 2px 4px #000}
+.hud.left{left:12px}.hud.right{right:12px;text-align:right}
+.name{font-weight:800;font-size:clamp(13px,2.2vw,19px);margin-bottom:5px}
+.meter{height:17px;background:#252a36d9;border:2px solid #fff;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0%;transition:width .35s;background:linear-gradient(90deg,#ef7091,#ffcf6a)}
+.right .fill{background:linear-gradient(90deg,#78a9f7,#8ce4e0)}
+.meter-caption{font-size:11px;margin-top:3px}
+.fighter{position:absolute;bottom:0;height:96%;max-height:100%;width:49%;object-fit:contain;object-position:center bottom;z-index:1;filter:drop-shadow(0 8px 7px #0006);transition:transform .2s}
+.fighter.left{left:2%}.fighter.right{right:2%;transform:scaleX(-1)}
+.fighter.attack-left{transform:translateX(22px) scale(1.04)}
+.fighter.attack-right{transform:translateX(-22px) scaleX(-1) scale(1.04)}
+.fighter.hit{filter:brightness(1.5) drop-shadow(0 8px 7px #0008)}
+.vs{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);font-size:32px;font-weight:900;color:#ffffff9c;text-shadow:0 3px 8px #000;z-index:0}
+.stage-note{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);color:#fff;background:#171923a8;padding:4px 10px;border-radius:20px;font-size:11px;white-space:nowrap;z-index:2}
+.stage{--impact-x:50%;--impact-y:47%}
+.stage.attack-flash:after{content:"";position:absolute;inset:0;background:#fff;z-index:5;pointer-events:none;animation:screenFlash .8s ease-out}
+.stage.shake{animation:stageShake .72s ease-in-out}
+.fighter.attack-left{animation:dashLeft .9s cubic-bezier(.2,.8,.2,1)}
+.fighter.attack-right{animation:dashRight .9s cubic-bezier(.2,.8,.2,1)}
+.fighter.hit{animation:hitReact .75s ease-out}
+.impact{position:absolute;left:var(--impact-x);top:var(--impact-y);width:110px;height:110px;transform:translate(-50%,-50%);z-index:6;pointer-events:none}
+.impact:before,.impact:after{content:"";position:absolute;inset:0;border:5px solid #fff3a6;border-radius:50%;animation:impactRing 1.15s ease-out forwards}
+.impact:after{border-color:#ff75a4;animation-delay:.18s}
+.impact span{position:absolute;left:50%;transform:translate(-50%,-50%) scale(.3);font-weight:1000;color:#fff;white-space:nowrap;opacity:0;animation:impactWord 1.15s cubic-bezier(.15,1.5,.4,1) forwards}
+.impact .impact-sfx{top:39%;font-size:clamp(25px,5.2vw,46px);text-shadow:0 3px 0 #d94b78,0 5px 12px #0009}
+.impact .impact-move{top:72%;font-size:clamp(13px,2.4vw,21px);padding:4px 10px;border-radius:7px;background:#171923e8;border:1px solid #fff9;text-shadow:0 2px 5px #000;animation-delay:.12s}
+.damage-pop{position:absolute;z-index:7;left:var(--impact-x);top:calc(var(--impact-y) + 55px);transform:translateX(-50%);font-size:25px;font-weight:1000;color:#fff;text-shadow:0 2px 0 #b72e5a,0 4px 8px #000;pointer-events:none;animation:damageFloat 1.5s ease-out forwards}
+.finish-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;background:#fff;opacity:0;pointer-events:none}
+.finish-overlay.show{animation:finishBackdrop .45s ease-out forwards}
+.finish-content{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px}
+.finish-loser-image{display:block;width:min(76%,560px);height:68%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 12px #0002)}
+.finish-word{font-size:clamp(42px,8vw,84px);font-weight:1000;letter-spacing:.04em;color:#d94b78;text-align:center;line-height:1;text-shadow:0 2px 0 #fff,0 5px 12px #0002;transform:scale(.3) rotate(-8deg);animation:finishPop .75s cubic-bezier(.15,1.4,.35,1) .12s forwards}
+.finish-word span{display:block;font-size:.32em;letter-spacing:.14em;margin-top:12px;color:#555;text-shadow:none}
+@keyframes dashLeft{0%{transform:translateX(0) scale(1)}38%{transform:translateX(34px) scale(1.08)}72%{transform:translateX(34px) scale(1.08)}100%{transform:translateX(0) scale(1)}}
+@keyframes dashRight{0%{transform:translateX(0) scaleX(-1) scale(1)}38%{transform:translateX(-34px) scaleX(-1) scale(1.08)}72%{transform:translateX(-34px) scaleX(-1) scale(1.08)}100%{transform:translateX(0) scaleX(-1) scale(1)}}
+@keyframes hitReact{0%,100%{filter:none}30%{filter:brightness(2) saturate(.5);transform:translateX(9px)}65%{filter:brightness(1.4)}}
+@keyframes stageShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes screenFlash{0%{opacity:.8}100%{opacity:0}}
+@keyframes impactRing{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes impactWord{0%{transform:translate(-50%,-50%) scale(.3) rotate(-12deg);opacity:0}35%{transform:translate(-50%,-50%) scale(1.2) rotate(5deg);opacity:1}58%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}}
+@keyframes damageFloat{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-48px) scale(1.2)}}
+@keyframes finishBackdrop{to{opacity:1}}
+@keyframes finishPop{0%{transform:scale(.3) rotate(-8deg)}65%{transform:scale(1.12) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+
+/* 全画面ポートレート＋前面ゲージのチャレンジ演出 */
+.challenge-overlay{position:absolute;inset:0;z-index:9;display:none;align-items:stretch;justify-content:stretch;padding:0;overflow:hidden;background:linear-gradient(135deg,#ed4c9b,#8e1d68);color:#fff}
+.challenge-overlay:before{content:"";position:absolute;inset:-30%;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff16 0deg 8deg,transparent 8deg 16deg);animation:challenge-rays 24s linear infinite;z-index:1}
+.challenge-overlay.show{display:flex}
+.challenge-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;z-index:0;filter:drop-shadow(0 0 16px #ff9bd2);background:linear-gradient(145deg,#8d1d62aa,#ef5ba4aa)}
+.challenge-overlay:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#9b175b55 0%,#d92d8350 48%,#70134d99 100%)}
+.challenge-card{position:relative;z-index:2;width:100%;height:100%;padding:12px;text-align:center;background:transparent;border:0;border-radius:0;box-shadow:none;animation:card-throb 1.7s ease-in-out infinite}
+.challenge-title{position:absolute;top:12px;left:8px;right:8px;font-size:clamp(22px,4vw,40px);font-weight:1000;letter-spacing:.1em;color:#fff;text-shadow:0 3px 0 #b51c72,0 0 16px #fff;animation:title-wobble .8s ease-in-out infinite alternate}
+.challenge-sub{position:absolute;top:clamp(52px,9vh,78px);left:8px;right:8px;font-size:13px;color:#fff;margin:0;text-shadow:0 1px 3px #8c1458}
+.challenge-portrait{display:none}
+.challenge-count{position:absolute;top:clamp(82px,15vh,125px);left:0;right:0;font-size:clamp(38px,7vw,68px);font-weight:1000;line-height:1.1;margin:8px;color:#fff;text-shadow:0 4px 0 #a91667,0 0 18px #fff;animation:count-bounce .65s ease-in-out infinite alternate}
+.challenge-track-wrap{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:max-content;margin:0;isolation:isolate;filter:drop-shadow(0 0 18px #ff5fae)}
+.challenge-track{height:clamp(210px,48vh,390px);width:clamp(74px,10vw,100px);position:relative;margin:0 auto;border:4px solid #fff;border-radius:28px;background:linear-gradient(180deg,#6d174dcc,#32102ecc 48%,#6d174dcc);overflow:hidden;box-shadow:inset 0 0 18px #ff9bcf,0 0 0 5px #ff8cc9,0 0 28px #fff}
+.challenge-track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,#ffffff12 0 8px,transparent 8px 16px)}
+.challenge-track:after{content:"";position:absolute;left:5px;right:5px;top:50%;height:4px;background:#fff;box-shadow:0 0 10px #fff,0 0 20px #ff9acb}
+.challenge-marker{position:absolute;z-index:1;left:5px;right:5px;height:24px;border:2px solid #fff;border-radius:14px;background:linear-gradient(90deg,#fff,#ffcae5,#ff4fa8);box-shadow:0 0 10px #fff,0 0 24px #ff8cc9;top:0;transform:translateY(0)}
+.challenge-progress{position:absolute;bottom:52px;left:0;right:0;font-size:clamp(17px,3vw,23px);font-weight:1000;margin:6px;color:#fff;text-shadow:0 2px 4px #8d1558}
+.challenge-result{position:absolute;bottom:28px;left:0;right:0;font-size:16px;font-weight:900;min-height:24px;margin-top:8px;color:#fff;text-shadow:0 2px 4px #8d1558}
+.challenge-overlay .challenge-hint{position:absolute;bottom:8px;left:0;right:0;font-size:11px;color:#ffe7f4;margin:0}
+.challenge-sfx{position:absolute;z-index:4;left:var(--sx);top:var(--sy);font-size:var(--ss);font-weight:1000;color:#fff;text-shadow:0 3px 0 #b51c72,0 0 12px #fff;white-space:nowrap;pointer-events:none;animation:sfx-pop var(--sd) cubic-bezier(.15,1.5,.35,1) forwards;transform:translate(-50%,-50%) rotate(var(--sr)) scale(.2)}
+.challenge-heart{position:absolute;z-index:3;left:var(--sx);top:var(--sy);font-size:var(--ss);color:#fff;text-shadow:0 2px 0 #c52b7b,0 0 14px #ffb5d9;pointer-events:none;animation:heart-pop 1.35s ease-out forwards}
+.challenge-card.buzz{animation:card-buzz .24s linear}
+@keyframes challenge-rays{to{transform:rotate(360deg)}}
+@keyframes card-throb{50%{filter:drop-shadow(0 0 14px #ff80c4)}}
+@keyframes title-wobble{from{transform:rotate(-1deg) scale(1)}to{transform:rotate(1deg) scale(1.04)}}
+@keyframes count-bounce{to{transform:scale(1.12) rotate(2deg)}}
+@keyframes sfx-pop{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--sr)) scale(.2)}18%{opacity:1;transform:translate(-50%,-50%) rotate(var(--sr)) scale(1.2)}65%{opacity:1;transform:translate(-50%,-60%) rotate(var(--sr)) scale(1)}100%{opacity:0;transform:translate(-50%,-95%) rotate(var(--sr)) scale(.8)}}
+@keyframes heart-pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.25) rotate(-18deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(8deg)}100%{opacity:0;transform:translate(-50%,-150%) scale(.85) rotate(24deg)}}
+@keyframes card-buzz{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,1px) rotate(-.4deg)}50%{transform:translate(3px,-1px) rotate(.4deg)}75%{transform:translate(-2px,1px) rotate(-.2deg)}}
+@media(max-width:650px){.challenge-track{height:44vh;width:72px}.challenge-progress{bottom:48px}}
+
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.panel{background:#ffffffc9;border:1px solid #ffffff99;border-radius:10px;padding:10px;backdrop-filter:blur(8px)}
+.panel h2{font-size:14px;margin:0 0 9px}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.move{background:#eef0f5;color:#252a35;text-align:left;padding:10px;border:1px solid #e0e3ea}
+.move strong{display:block;font-size:13px}.move small{display:block;font-size:10px;color:#707888;margin-top:3px;font-weight:500}
+.move.special{background:#fff1d6;border-color:#f2d18a}
+.log{height:166px;overflow:auto;background:#171923;color:#f2f3f7;border-radius:9px;padding:10px;font-size:12px;line-height:1.65}
+.log p{margin:0 0 5px}.log .system{color:#aeb8cc}.log .good{color:#ffb6cc}.log .bad{color:#9dc4ff}
+.status{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:#697080}
+footer{color:#aeb4c2;font-size:11px;text-align:center;padding:12px}
+
+/* 12-inch MacBookを含む小型画面でもキャラクター表示を優先 */
+.app{max-width:1240px;padding:6px 10px}
+header{margin:1px 0 6px}
+.setup,.battle{padding:8px}
+.stage{height:clamp(340px,58vh,620px);min-height:340px}
+.lower{gap:8px;margin-top:8px}
+.panel{padding:8px}
+.log{height:clamp(82px,12vh,112px)}
+.moves{gap:5px}
+.move{padding:7px 8px}
+.move strong{font-size:12px}
+.move small{font-size:10px}
+footer{padding:5px}
+@media(max-height:820px) and (min-width:651px){
+ .app{padding-top:4px;padding-bottom:2px}
+ header{margin-bottom:4px}
+ .stage{height:clamp(330px,54vh,500px);min-height:330px}
+ .fighter{height:96%}
+ .log{height:78px}
+ .panel{padding:7px}
+ .setup,.battle{padding:7px}
+ .lower{margin-top:6px}
+ footer{padding:3px}
+}
+@media(max-width:650px){
+ .app{padding:6px}.setup,.battle{padding:7px}.stage{height:clamp(430px,62vh,620px);min-height:430px}
+ .fighter{height:92%;width:50%}.hud{width:45%;top:9px}.hud.left{left:8px}.hud.right{right:8px}
+ .lower{grid-template-columns:1fr}.log{height:125px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><h1>CHARM BATTLE</h1><div class="sub">CHARACTER SHOWDOWN</div></div><div class="sub">PLAYER VS CPU</div></header>
+
+<section class="setup" id="setup">
+ <div class="setup-grid">
+  <div class="field"><label for="playerSelect">PLAYER CHARACTER</label><select id="playerSelect"></select></div>
+  <div class="field"><label for="cpuSelect">CPU OPPONENT</label><select id="cpuSelect"></select></div>
+ </div>
+ <div class="setup-actions">
+  <button class="primary" id="startBtn">対戦開始</button>
+  <button class="secondary" id="randomBtn">相手をランダム選択</button>
+ </div>
+</section>
+
+<section class="battle" id="battle" hidden>
+ <div class="stage" id="stage">
+  <div class="hud left"><div class="name" id="pName">PLAYER</div><div class="meter"><div class="fill" id="pFill"></div></div><div class="meter-caption" id="pValue">♡ HP 0 / 300 ♡</div></div>
+  <div class="hud right"><div class="name" id="cName">CPU</div><div class="meter"><div class="fill" id="cFill"></div></div><div class="meter-caption" id="cValue">♡ HP 0 / 300 ♡</div></div>
+  <img class="fighter left" id="pImage" alt="プレイヤーキャラクター">
+  <img class="fighter right" id="cImage" alt="対戦相手">
+  <div class="vs">VS</div>
+  <div class="stage-note" id="stageNote">YOUR TURN</div>
+  <div class="finish-overlay" id="finishOverlay"><div class="finish-content"><img class="finish-loser-image" id="finishLoserImage" alt="敗者のフィニッシュ画像"><div class="finish-word">♡FINISH♡<span id="finishWinner"></span></div></div></div>
+ </div>
+   <div class="challenge-overlay" id="challengeOverlay" aria-live="polite">
+    <img class="challenge-backdrop" id="challengePortrait" alt="対戦相手">
+    <div class="challenge-card">
+     <div class="challenge-title" id="challengeTitle">FOCUS SEQUENCE</div>
+     <div class="challenge-sub" id="challengeSub">カウントに合わせてゲージが上下します</div>
+     <div class="challenge-count" id="challengeCount">3</div>
+     <div class="challenge-track-wrap"><div class="challenge-track"><div class="challenge-marker" id="challengeMarker"></div></div></div>
+     <div class="challenge-progress" id="challengeProgress">0 / 5</div>
+     <div class="challenge-result" id="challengeResult">カウントダウン中…</div>
+     <div class="challenge-hint">自動進行 · 操作は不要です</div>
+    </div>
+   </div>
+ <div class="lower">
+  <div class="panel"><h2 id="commandTitle">行動を選択してください</h2><div class="moves" id="moves"></div>
+   <div class="status"><span id="turnText">PLAYER TURN</span><button class="secondary" id="resetBtn">対戦をやり直す</button></div>
+  </div>
+  <div class="panel"><h2>バトルログ</h2><div class="log" id="log" aria-live="polite"></div></div>
+ </div>
+</section>
+<footer>HTML・characters.js・画像ファイルを同じフォルダに配置してください。キャラクター・技・MP3音声・効果文字はcharacters.jsで設定できます。画像・音声ファイルも同じフォルダに配置してください。演出用画像はCHALLENGE_IMAGESに相対パスを登録してください。</footer>
+</div>
+
+<script src="characters.js"></script>
+<script>
+const CHARACTERS = window.CHARACTERS || [];
+const $=id=>document.getElementById(id);
+let player,cpu,pGauge=0,cGauge=0,turn=0,ended=false,busy=false;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+function fillSelects(){
+ for(const id of ["playerSelect","cpuSelect"]){
+  $(id).innerHTML="";
+  CHARACTERS.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;$(id).append(o)});
+ }
+ $("cpuSelect").value=CHARACTERS[1].id;
+}
+function getChar(id){return CHARACTERS.find(c=>c.id===id)}
+function startGame(){
+ player=getChar($("playerSelect").value);cpu=getChar($("cpuSelect").value);
+ if(player.id===cpu.id){alert("異なるキャラクターを選択してください。");return}
+ pGauge=0;cGauge=0;turn=0;ended=false;busy=false;challengeActive=false;$("challengeOverlay").classList.remove("show");$("finishOverlay").classList.remove("show");
+ $("setup").hidden=true;$("battle").hidden=false;
+ $("stage").style.backgroundImage='url("bg1.png")';
+ $("pName").textContent=player.name;$("cName").textContent=cpu.name;
+ $("pImage").src=player.image;$("cImage").src=cpu.image;
+ $("pImage").onerror=()=>{$("pImage").style.opacity=".0";};
+ $("cImage").onerror=()=>{$("cImage").style.opacity=".0";};
+ $("pImage").style.opacity="1";$("cImage").style.opacity="1";
+ $("log").innerHTML="";write("対戦開始！ "+player.name+" VS "+cpu.name,"system");
+ write("あなたのターンです。行動を選んでください。","system");
+ $("stageNote").textContent="YOUR TURN";render();
+}
+function write(msg,cls=""){const p=document.createElement("p");p.textContent=msg;if(cls)p.className=cls;$("log").append(p);$("log").scrollTop=$("log").scrollHeight}
+function render(){
+ $("pFill").style.width=clamp(pGauge/3,0,100)+"%";$("cFill").style.width=clamp(cGauge/3,0,100)+"%";
+ $("pValue").textContent=`♡ HP ${pGauge} / 300 ♡`;$("cValue").textContent=`♡ HP ${cGauge} / 300 ♡`;
+ $("moves").innerHTML="";
+ player.moves.forEach((m,i)=>{
+  const locked=m.special&&cGauge<150;
+  const b=document.createElement("button");b.className="move"+(m.special?" special":"");b.disabled=ended||busy||locked;
+  b.innerHTML=`<strong>${m.name}${locked?" 🔒":""}</strong><small>${locked?"相手HP150以上で解禁":m.desc+" · 威力 "+m.power}</small>`;
+  b.addEventListener("click",()=>playerTurn(i));$("moves").append(b);
+ });
+ $("turnText").textContent=ended?"MATCH OVER":busy?"CPU TURN":"PLAYER TURN";
+}
+function calcDamage(attacker,defender,move){
+ const a=attacker.stats,d=defender.stats;
+ const variance=Math.random()*7-3;
+ const crit=Math.random()<(.05+a.luck*.008);
+ let damage=move.power+a.attack*.55-d.defense*.24+a.speed*.12+variance;
+ if(crit)damage*=1.5;
+ return {damage:Math.max(3,Math.round(damage)),crit};
+}
+function playMoveSound(file){
+ if(!file||file==="none")return;
+ try{
+  const audio=new Audio(file);
+  audio.preload="auto";
+  audio.volume=0.9;
+  const result=audio.play();
+  if(result&&typeof result.catch==="function")result.catch(e=>console.warn("効果音を再生できません:",file,e));
+ }catch(e){console.warn("効果音を再生できません:",file,e)}
+}
+function playFinishVoice(character){
+ const file=character && (character.finishVoice || (character.id+".mp3"));
+ if(file)playMoveSound(file);
+}
+function animate(side,hitSide,damage,sound,effectText,moveName,dramatic=false){
+ playMoveSound(sound);
+ const stage=$("stage");
+ const atk=$(side==="left"?"pImage":"cImage"),hit=$(hitSide==="left"?"pImage":"cImage");
+ const x=side==="left"?"67%":"33%";
+ stage.style.setProperty("--impact-x",x);
+ stage.style.setProperty("--impact-y","48%");
+ atk.classList.remove("attack-left","attack-right");
+ hit.classList.remove("hit");
+ void atk.offsetWidth;
+ atk.classList.add(side==="left"?"attack-left":"attack-right");
+ hit.classList.add("hit");
+ if(dramatic){
+  stage.classList.add("shake","attack-flash");
+ }
+ const fx=document.createElement("div");fx.className="impact";
+ const word=document.createElement("span");word.className="impact-sfx";word.textContent=effectText||"HIT!";
+ const moveLabel=document.createElement("span");moveLabel.className="impact-move";moveLabel.textContent=moveName||"";
+ fx.append(word,moveLabel);stage.append(fx);
+ const pop=document.createElement("div");pop.className="damage-pop";pop.textContent="-"+damage;
+ stage.append(pop);
+ setTimeout(()=>{atk.classList.remove("attack-left","attack-right");hit.classList.remove("hit");stage.classList.remove("shake","attack-flash");fx.remove();pop.remove()},1850);
+}
+// 演出用画像は実在する相対パスを配列に登録する。ブラウザからフォルダ一覧は自動取得できない。
+const CHALLENGE_IMAGES = { aizawa: [] };
+let challengeFrame=0, challengeActive=false;
+
+function challengeImageFor(character){
+ const list=CHALLENGE_IMAGES[character.id]||[];
+ return list.length?list[Math.floor(Math.random()*list.length)]:(character.image||"");
+}
+// 操作・成否判定のない自動シーケンス。回数と速度だけを技の強さに応じて変える。
+function popChallengeFX(effectText="",intense=false){
+ const overlay=$("challengeOverlay"),card=overlay.querySelector(".challenge-card");
+ const fallback=intense?["ドガン!!","ババン!!","ズガッ!!","バキーン!!","ドン!!"]:["ポン!","キラッ☆","パッ!","シュッ!","ピカ!"];
+ const word=document.createElement("span");word.className="challenge-sfx";
+ word.textContent=effectText||fallback[Math.floor(Math.random()*fallback.length)];
+ word.style.setProperty("--sx",(7+Math.random()*86)+"%");word.style.setProperty("--sy",(10+Math.random()*80)+"%");word.style.setProperty("--ss",(22+Math.random()*34)+"px");word.style.setProperty("--sd",(.65+Math.random()*.75)+"s");word.style.setProperty("--sr",(-28+Math.random()*56)+"deg");overlay.append(word);
+ const heart=document.createElement("span");heart.className="challenge-heart";heart.textContent=["♡","♥","💗","💕","💖","💓","💞","❣️"][Math.floor(Math.random()*8)];heart.style.setProperty("--sx",(5+Math.random()*90)+"%");heart.style.setProperty("--sy",(8+Math.random()*84)+"%");heart.style.setProperty("--ss",(24+Math.random()*42)+"px");overlay.append(heart);
+ if(intense){card.classList.remove("buzz");void card.offsetWidth;card.classList.add("buzz");}
+ setTimeout(()=>{word.remove();heart.remove();},1500);
+}
+function runChallenge({character,cycles,period,title,subtitle,effectText}){
+ return new Promise(resolve=>{
+  const overlay=$("challengeOverlay"),marker=$("challengeMarker"),start=performance.now();
+  challengeActive=true;
+  overlay.querySelectorAll(".challenge-sfx,.challenge-heart").forEach(el=>el.remove());
+  $("challengeTitle").textContent=title||"FOCUS SEQUENCE";
+  $("challengeSub").textContent=subtitle||"ゲージが上下に動きます";
+  $("challengePortrait").src=challengeImageFor(character);
+  $("challengeCount").textContent="3";$("challengeProgress").textContent=`0 / ${cycles} 回`;
+  $("challengeResult").textContent="カウントダウン中…";
+  // Start at the bottom. One count is recorded only when the marker returns to the bottom.
+  marker.style.top="calc(100% - 24px)";
+  overlay.classList.add("show");
+  popChallengeFX(effectText,true);popChallengeFX("♡",false);
+  let goTime=0,lastCycle=0,lastFX=0;
+  function finish(){
+   challengeActive=false;cancelAnimationFrame(challengeFrame);
+   $("challengeCount").textContent="DONE";
+   $("challengeResult").textContent=`${cycles} 回 完了`;
+   popChallengeFX(effectText,true);
+   setTimeout(()=>{overlay.classList.remove("show");overlay.querySelectorAll(".challenge-sfx,.challenge-heart").forEach(el=>el.remove());resolve();},650);
+  }
+  function tick(now){
+   if(!challengeActive)return;
+   const elapsed=now-start;
+   if(elapsed<3000){
+    $("challengeCount").textContent=String(Math.max(1,3-Math.floor(elapsed/1000)));
+    if(now-lastFX>390){popChallengeFX(effectText,false);lastFX=now;}
+    challengeFrame=requestAnimationFrame(tick);return;
+   }
+   if(!goTime){goTime=now;$("challengeCount").textContent="GO!";$("challengeResult").textContent="自動進行中";popChallengeFX(effectText,true);}
+   const t=now-goTime,cycle=Math.floor(t/period),phase=(t%period)/period;
+   // Bottom -> top -> bottom. A cycle is counted at the bottom return.
+   const pos=phase<.5?1-phase*2:(phase-.5)*2;
+   marker.style.top=`calc(${pos*100}% - 24px)`;
+   const completed=Math.min(cycles,cycle);
+   if(cycle!==lastCycle){
+    lastCycle=cycle;
+    $("challengeProgress").textContent=`${completed} / ${cycles} 回`;
+    popChallengeFX(effectText,cycle%3===0);
+   }
+   if(t>=cycles*period){$("challengeProgress").textContent=`${cycles} / ${cycles} 回`;finish();return;}
+   challengeFrame=requestAnimationFrame(tick);
+  }
+  challengeFrame=requestAnimationFrame(tick);
+ });
+}
+function challengeDifficulty(move,character){
+ const powers=character.moves.map(m=>m.power||0),min=Math.min(...powers),max=Math.max(...powers);
+ const ratio=max===min?.5:clamp(((move.power||min)-min)/(max-min),0,1);
+ // Move strength determines the baseline; randomness creates a wider range per technique.
+ const cycles=clamp(Math.round(10+ratio*30+Math.random()*10),10,50);
+ const period=clamp(2150-ratio*1350+(Math.random()-.5)*900,450,2600);
+ return {cycles,period};
+}
+function attackMove(attacker,defender,move,side,hitSide){
+ const result=calcDamage(attacker,defender,move);
+ if(side==="left")cGauge=clamp(cGauge+result.damage,0,300);else pGauge=clamp(pGauge+result.damage,0,300);
+ animate(side,hitSide,result.damage,move.sound,move.effectText,move.name,!!move.special);
+ write(attacker.name+"の「"+move.name+"」！ "+defender.name+"に"+result.damage+"ポイント！"+(result.crit?" クリティカル！":""),side==="left"?"good":"bad");
+ render();return result;
+}
+async function playerTurn(i){
+ if(ended||busy||challengeActive)return;
+ const move=player.moves[i];if(move.special&&cGauge<150)return;
+ busy=true;render();
+ if(move.special){
+  const diff=challengeDifficulty(move,player);
+  await runChallenge({character:cpu,cycles:diff.cycles,period:diff.period,title:"SPECIAL SEQUENCE",subtitle:"必殺技の発動演出",effectText:move.effectText});
+ }
+ attackMove(player,cpu,move,"left","right");
+ if(cGauge>=300){setTimeout(()=>finish(player.name),1750);return;}
+ setTimeout(cpuTurn,1950);
+}
+async function cpuTurn(){
+ if(ended)return;
+ const available=cpu.moves.filter(m=>!m.special||pGauge>=150),move=available[Math.floor(Math.random()*available.length)];
+ attackMove(cpu,player,move,"right","left");
+ if(pGauge>=300){setTimeout(()=>finish(cpu.name),1750);return;}
+ const diff=challengeDifficulty(move,cpu);
+ await runChallenge({character:cpu,cycles:diff.cycles,period:diff.period,title:"ATTACK SEQUENCE",subtitle:move.name+" · 自動シーケンス",effectText:move.effectText});
+ write(cpu.name+"の攻撃演出が終了。","system");
+ busy=false;turn++;$("stageNote").textContent="YOUR TURN";write("あなたのターンです。","system");render();
+}
+const FINISH_IMAGE_BY_ID={
+ taishi:"taishi2.png",
+ aizawa:"hitomi2.png",
+ nemoto:"nemoto2.png",
+ megumi:"megumi2.png",
+ shinozaki:"shinozaki2.png",
+ wachi:"wachi2.png"
+};
+function finishImageCandidates(character){
+ const derived=(character.image||"").replace(/(\.[^.]+)$/,"2$1");
+ return [...new Set([character.finishImage,FINISH_IMAGE_BY_ID[character.id],derived].filter(Boolean))];
+}
+function loadFinishImage(character){
+ const img=$("finishLoserImage");
+ const candidates=finishImageCandidates(character);
+ let index=0;
+ img.style.display="block";
+ img.onerror=()=>{
+  index++;
+  if(index<candidates.length){img.src=candidates[index];}
+  else{
+   img.style.display="none";
+   write("敗者画像を読み込めません。ファイル名を確認してください: "+candidates.join(" / "),"bad");
+  }
+ };
+ img.onload=()=>{img.style.display="block";};
+ if(candidates.length){img.src=candidates[0];}
+ else{img.style.display="none";}
+}
+function finish(winner){
+ ended=true;busy=false;$("stageNote").textContent="MATCH OVER";
+ const loser=winner===player.name?cpu:player;
+ loadFinishImage(loser);
+ playFinishVoice(loser);
+ write("HPが300に到達！","system");
+ write(winner+"の勝利！","good");
+ $("commandTitle").textContent=winner+" WIN!";
+ $("finishWinner").textContent=winner+" WIN!";
+ $("finishOverlay").classList.add("show");
+ render();
+}
+$("startBtn").addEventListener("click",startGame);
+$("randomBtn").addEventListener("click",()=>{let choices=CHARACTERS.filter(c=>c.id!==$("playerSelect").value);$("cpuSelect").value=choices[Math.floor(Math.random()*choices.length)].id});
+$("resetBtn").addEventListener("click",()=>{$("battle").hidden=true;$("setup").hidden=false});
+fillSelects();
+</script>
+</body>
+</html>
