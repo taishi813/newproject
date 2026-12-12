@@ -80,38 +80,38 @@ window.CHARACTERS = [
 
   {
     id: "nemoto",
-    name: "根本はるみ",
-    image: "nemoto.png",
+    name: "風吹ケイ",
+    image: "kei.png",
     finishVoice: "nemoto.mp3",
     stats: { attack: 16, defense: 13, speed: 9, luck: 11 },
     moves: [
       {
-        name: "スマイル",
+        name: "キス♡",
         power: 12,
         desc: "明るい笑顔",
         sound: "smile.mp3",
-        effectText: "BAM!"
+        effectText: "ぶっぢゅ♡んちゅっ♡んん♡ちゅっ♡"
       },
       {
-        name: "ウインク",
+        name: "手コキ",
         power: 15,
         desc: "華やかなアピール",
         sound: "wink.mp3",
-        effectText: "WINK!"
+        effectText: "シコシコシコ♡ほらほらほらどう？♡しこしこしこっ♡"
       },
       {
-        name: "魅惑のポーズ",
+        name: "バキュームフェラ",
         power: 19,
         desc: "堂々としたポージング",
         sound: "pose.mp3",
-        effectText: "CRASH!"
+        effectText: "ん！！ぶぢゅばっ！♡ぢゅっぱ！んちゅっ！♡ぶぼっ！♡"
       },
       {
         name: "スペシャルステージ",
         power: 27,
-        desc: "フィニッシュ技",
+        desc: "杭打ちピストン",
         sound: "special.mp3",
-        effectText: "SUPER!",
+        effectText: "パン！♡パン！♡♡パン！！♡たぱん！！♡ぱん！♡",
         special: true
       }
     ]
